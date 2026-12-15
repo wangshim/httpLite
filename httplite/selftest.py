@@ -420,6 +420,7 @@ def run_self_test() -> None:
         lines.append("ws/sse/update error: " + repr(e))
 
     lines.append("frozen: " + str(getattr(sys, "frozen", False)))
+    lines.append("version: " + CURRENT_VERSION)
     lines.append("data_dir: " + DATA_DIR)
     lines.append("requests: " + getattr(requests, "__version__", "?"))
     out = os.path.join(app_dir(), "HttpLite_selftest.txt")

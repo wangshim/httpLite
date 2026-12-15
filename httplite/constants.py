@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 APP_NAME = "HttpLite"
 APP_TITLE = "HttpLite · 轻量接口测试工具"
-CURRENT_VERSION = "1.6.0"
+CURRENT_VERSION = "1.6.1"
 GITHUB_REPO = "wangshim/httpLite"
 GITHUB_REPO_URL = "https://github.com/" + GITHUB_REPO
 GITHUB_RELEASES_API = "https://api.github.com/repos/" + GITHUB_REPO + "/releases/latest"

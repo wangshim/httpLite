@@ -13,7 +13,7 @@ AIGC:
 
 > 轻量级 HTTP 接口测试工具（类 Postman），基于 Python + PySide6 开发，可打包为**免安装单文件 exe**，绿色便携。
 
-> **当前版本：1.6.0**（WebSocket / SSE 实时调试 + 内置更新检查）
+> **当前版本：1.6.1**（历史 / 集合右键「生成 curl」+ cURL 输出标准化）
 
 HttpLite 面向日常接口调试场景：不想启动笨重的客户端，也不依赖浏览器插件，双击一个 exe 就能发请求、看响应、管变量、带认证。所有数据保存在本地，不联网、不写注册表。
 
@@ -223,7 +223,7 @@ HttpLite.exe --ui-shot <输出目录> [dark|light]   # 离屏渲染并截图（�
 - **语言**：Python 3.11
 - **GUI**：PySide6（Qt for Python），单窗口 + 多标签页布局，`QSyntaxHighlighter` 实现 JSON 高亮，内置深 / 浅两套 QSS 主题并支持运行时切换
 - **Postman 互通**：Collection v2.1 JSON 解析 / 生成（URL、Headers、Body、认证、文件夹树），支持极简 JSON 路径与正则表达式断言 / 提取
-- **代码生成**：请求一键转 cURL / Python(requests) / JavaScript(fetch) 三语言片段，自动复制到剪贴板
+- **代码生成**：请求一键转 cURL / Python(requests) / JavaScript(fetch) 三语言片段，自动复制到剪贴板；历史记录与集合请求节点右键「生成 curl」可免载入直接生成（v1.6.1），cURL 输出遵循命令行习惯：`HEAD` 用 `-I`、无请求体省略 `-X`、默认 `--location`、JSON 体自动补 `Content-Type: application/json`（v1.6.1）
 - **集合运行器**：集合内请求顺序批量执行，实时展示状态 / 耗时 / 断言通过率并汇总统计，失败项可跳转定位
 - **WebSocket / SSE（v1.6.0）**：标准库 `socket` / `ssl` / `struct` 原生实现 RFC 6455 客户端（握手 + 帧编解码），独立面板实时收发与连接状态；SSE 基于 requests 流式解析 `text/event-stream`
 - **内置更新检查（v1.6.0）**：GitHub Releases API 版本比对 + 新版本弹窗（含下载地址），支持启动静默检查开关
