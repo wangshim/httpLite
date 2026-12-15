@@ -43,13 +43,21 @@ jobs:
 
       - name: Create / update GitHub Release and upload exe
         run: |
+          # Write notes to a UTF-8 (no BOM) file and pass it via --notes-file to avoid mojibake.
+          $suffixB64 = '5Y2V5paH5Lu2IFdpbmRvd3Mg5Y+v5omn6KGM56iL5bqP44CC'
+          $suffix = [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String($suffixB64))
+          $notesText = "HttpLite ${{ github.ref_name }} $suffix"
+          $notesFile = Join-Path $env:RUNNER_TEMP 'release-notes.txt'
+          $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+          [System.IO.File]::WriteAllText($notesFile, $notesText, $utf8NoBom)
+
           if (gh release view "${{ github.ref_name }}" --repo "${{ github.repository }}" 2>$null) {
             gh release delete "${{ github.ref_name }}" --yes --repo "${{ github.repository }}"
           }
           gh release create "${{ github.ref_name }}" dist/HttpLite.exe `
             --repo "${{ github.repository }}" `
             --title "HttpLite ${{ github.ref_name }}" `
-            --notes "HttpLite ${{ github.ref_name }} 单文件 Windows 可执行程序。"
+            --notes-file $notesFile
         shell: powershell
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
