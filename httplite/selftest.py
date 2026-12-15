@@ -248,6 +248,40 @@ def run_self_test() -> None:
         )
         lines.append("codegen curl/python/js: " + ("ok" if cg_ok else "FAIL"))
         ok = ok and cg_ok
+
+        # curl 输出标准性：HEAD -I / GET 省略 -X / --location / JSON 自动 Content-Type / 查询串拼接
+        def _gen(**kw):
+            base = {
+                "method": "GET",
+                "url": "https://api.example.com/v1/items",
+                "params": [],
+                "headers": [],
+                "body_type": "none",
+                "body_json": "",
+                "body_form": [],
+                "body_urlenc": [],
+                "auth": default_auth(),
+            }
+            base.update(kw)
+            return generate_code_snippets(base, {})
+
+        head_c = _gen(method="HEAD", url="https://api.example.com/ping")["curl"]
+        get_c = _gen(url="https://api.example.com/items?page=1",
+                     params=[{"key": "size", "value": "20", "enabled": True}])["curl"]
+        post_c = _gen(method="POST", body_type="JSON", body_json='{"a":1}')["curl"]
+        ct_c = _gen(method="POST", body_type="JSON", body_json='{"a":1}',
+                    headers=[{"key": "Content-Type", "value": "application/json; charset=gbk", "enabled": True}])["curl"]
+        std_ok = (
+            "curl -I " in head_c
+            and "-X HEAD" not in head_c
+            and "-X GET" not in get_c
+            and "--location" in head_c and "--location" in get_c and "--location" in post_c
+            and "page=1&size=20" in get_c
+            and "Content-Type: application/json'" in post_c
+            and "charset=gbk" in ct_c
+        )
+        lines.append("codegen curl standards: " + ("ok" if std_ok else "FAIL"))
+        ok = ok and std_ok
     except Exception as e:  # noqa: BLE001
         ok = False
         lines.append("codegen error: " + repr(e))
@@ -329,6 +363,15 @@ def run_self_test() -> None:
             and "OAuth 2.0" in [tab0.auth_type.itemText(i) for i in range(tab0.auth_type.count())]
         )
         code_btn_ok = hasattr(tab0, "code_btn") and tab0.code_btn.text() == "生成代码"
+        # 右键菜单「生成 curl」入口：历史快照无需载入标签即可生成代码
+        ctx_curl_ok = hasattr(win, "_show_codegen_for") and hasattr(win, "_history_menu") and hasattr(
+            win, "_collection_menu"
+        )
+        hist_req = (win.state.get("history") or [{}])[0].get("request") or {}
+        ctx_snip = generate_code_snippets(hist_req, win.variables()) if hist_req else {}
+        ctx_curl_ok = ctx_curl_ok and str(ctx_snip.get("curl", "")).startswith("curl")
+        lines.append("ui context generate-curl: " + ("ok" if ctx_curl_ok else "FAIL"))
+        ok = ok and ctx_curl_ok
         run_btn_ok = hasattr(win, "run_coll_btn") and win.run_coll_btn.text() == "运行集合"
         oauth_preview = ""
         try:
@@ -338,7 +381,7 @@ def run_self_test() -> None:
         lines.append(f"ui oauth panel: pages={tab0.auth_stack.count()} types={tab0.auth_type.count()} oauth={oauth_panel}")
         lines.append(f"ui codegen btn: {code_btn_ok}")
         lines.append(f"ui run-coll btn: {run_btn_ok}")
-        ok = ok and oauth_panel and code_btn_ok and run_btn_ok
+        ok = ok and oauth_panel and code_btn_ok and run_btn_ok and ctx_curl_ok
         win.close()
         good_ui = (
             added == base + 2

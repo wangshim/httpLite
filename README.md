@@ -32,9 +32,16 @@ HttpLite 面向日常接口调试场景：不想启动笨重的客户端，也�
   - `x-www-form-urlencoded`：URL 编码表单
 
 ### 生成代码
-- 请求构建区顶部新增「**生成代码**」按钮，一键把当前请求（方法、URL、Query 参数、Headers、Body、认证配置）转成三种代码片段
+- 请求构建区顶部「**生成代码**」按钮，一键把当前请求（方法、URL、Query 参数、Headers、Body、认证配置）转成三种代码片段
 - 支持 `cURL` / `Python (requests)` / `JavaScript (fetch)` 三标签展示，**切换标签自动复制到剪贴板**，可直接粘贴到终端或代码库
 - 认证信息按当前配置真实写入（Bearer / Basic / API Key / AWS v4 / JWT 均生成对应头或参数；OAuth 2.0 使用已缓存 token），变量按当前环境展开
+- **无需载入标签页**：历史记录右键「生成 curl」、集合请求节点右键「生成 curl」，可直接基于已保存的请求快照弹出代码生成对话框
+- cURL 输出遵循常见命令行习惯：
+  - `HEAD` 方法输出 `curl -I`（避免 `-X HEAD` 导致连接挂起）
+  - `GET` 等无请求体的请求省略冗余的 `-X`
+  - 默认带上 `--location` 跟随重定向
+  - 请求体为 JSON 且未手动设置 `Content-Type` 时自动补 `Content-Type: application/json`（已手动设置则尊重原值）
+  - URL 已含查询串时以 `&` 续接参数，末尾为 `?` 或含 `#fragment` 时也能正确拼接
 
 ### 多标签页
 - 同时打开多个请求标签，每个标签都是一套**完整且独立**的请求上下文（方法、URL、Query、Headers、Body、认证配置、响应区）
@@ -173,7 +180,7 @@ python app.py
 6. 需要复用请求时点「保存到集合」（或 `Ctrl+S`），之后从左侧集合树双击 / 右键即可再次调用
 7. 从 Postman 迁移：集合面板点「导入 Postman」选 v2.1 导出文件；分享给 Postman 用户：选中集合文件夹点「导出 Postman」（或右键选中请求点「导出选中请求」）
 8. 需要 OAuth 2.0 认证时：认证方式选「OAuth 2.0」，按 Grant Type 填好 Token URL / 客户端信息后点「获取 Token」（Authorization Code 先「获取授权」在浏览器授权并把回调地址粘贴回「授权码」框），发送时自动附带 Bearer token；token 过期可点「刷新 Token」或打开「自动刷新」
-9. 需要把当前请求分享为代码：点「生成代码」，在 cURL / Python / JavaScript 三个标签间切换，切换时自动复制，直接粘贴使用
+9. 需要把当前请求分享为代码：点「生成代码」，在 cURL / Python / JavaScript 三个标签间切换，切换时自动复制，直接粘贴使用；也可以直接在左侧历史记录或集合请求上右键「生成 curl」，不必先把请求载入标签页
 10. 需要批量跑集合：集合面板点「运行集合」，实时查看每个请求的方法 / URL / 状态码 / 耗时 / 断言通过率，结束后查看成功失败统计，失败项双击跳转到对应请求
 11. 所有改动（历史、集合、环境、设置）都会自动持久化到数据目录
 12. 需要实时联调 WebSocket / SSE 时：切到左侧「WebSocket / SSE」标签，类型选 WebSocket（`ws://` / `wss://` 地址）或 SSE（`http(s)://` 事件流地址），点「连接」，WebSocket 可输入文本发送并实时回显；中断后点「重连」恢复

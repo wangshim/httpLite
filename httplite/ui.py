@@ -1513,9 +1513,7 @@ class RequestTab(QWidget):
         except Exception as e:  # noqa: BLE001
             QMessageBox.warning(self, "生成代码", "获取请求配置失败：" + str(e))
             return
-        snippets = generate_code_snippets(req, self._main.variables())
-        dlg = CodeGenDialog(snippets, self)
-        dlg.exec()
+        self._main._show_codegen_for(req, self)
 
     def _collect_request(self) -> dict:
         variables = self._main.variables()
@@ -2281,6 +2279,19 @@ class MainWindow(QMainWindow):
     # ------------------------------------------------------------------
     # 历史记录
     # ------------------------------------------------------------------
+    def _show_codegen_for(self, req: dict, parent=None) -> None:
+        """基于已保存的请求快照直接弹出代码生成对话框，无需先载入标签页。"""
+        if not req:
+            self.status_msg("该条目缺少请求快照，无法生成代码")
+            return
+        try:
+            snippets = generate_code_snippets(req, self.variables())
+        except Exception as e:  # noqa: BLE001
+            QMessageBox.warning(parent or self, "生成 curl", "生成代码失败：" + str(e))
+            return
+        dlg = CodeGenDialog(snippets, parent or self)
+        dlg.exec()
+
     def _add_history(self, req: dict, status=None, error=None) -> None:
         entry = {
             "method": req.get("method", "GET"),
@@ -2353,6 +2364,7 @@ class MainWindow(QMainWindow):
         act_open = menu.addAction("载入到当前标签") if item else None
         act_new = menu.addAction("在新标签中打开") if item else None
         act_resend = menu.addAction("载入并重新发送") if item else None
+        act_curl = menu.addAction("生成 curl") if item else None
         if item:
             menu.addSeparator()
         act_del = menu.addAction("删除该条记录") if item else None
@@ -2367,6 +2379,11 @@ class MainWindow(QMainWindow):
         elif act_resend and chosen == act_resend:
             self._load_history_item(item)
             self._send_current()
+        elif act_curl and chosen == act_curl:
+            idx = item.data(Qt.UserRole)
+            hist = self.state.get("history", [])
+            if 0 <= idx < len(hist):
+                self._show_codegen_for(hist[idx].get("request", {}))
         elif act_del and chosen == act_del:
             idx = item.data(Qt.UserRole)
             hist = self.state.get("history", [])
@@ -2518,6 +2535,7 @@ class MainWindow(QMainWindow):
         menu = QMenu(self)
         act_load = menu.addAction("载入到当前标签") if (sel_node and sel_node.get("type") == "request") else None
         act_new = menu.addAction("在新标签中打开") if (sel_node and sel_node.get("type") == "request") else None
+        act_curl = menu.addAction("生成 curl") if (sel_node and sel_node.get("type") == "request") else None
         act_save = menu.addAction("保存当前请求到此处")
         act_folder = menu.addAction("新建子文件夹")
         act_ren = menu.addAction("重命名") if sel_node else None
@@ -2535,6 +2553,9 @@ class MainWindow(QMainWindow):
             tab = self._new_request_tab(sel_node.get("request", {}))
             self.request_tabs.setCurrentWidget(tab)
             self.status_msg("已在新标签中打开：" + sel_node.get("name", ""))
+        elif act_curl is not None and chosen == act_curl:
+            self._show_codegen_for(sel_node.get("request", {}))
+            self.status_msg("已生成代码：" + sel_node.get("name", ""))
         elif chosen == act_save:
             self.save_to_collection()
         elif chosen == act_folder:
